@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<aside>
+  <form method="post" action="{% url 'upload' %}" enctype="multipart/form-data">
+    {% csrf_token %}{{ upload_form.as_p }}<button>Upload</button>
+  </form>
+  <h3>Your history</h3>
+  {% for item in documents %}
+    <p><a href="{% url 'document' item.pk %}">{{ item.name }}</a><br>
+    <small>{{ item.created|date:"d M Y, H:i" }}</small></p>
+  {% empty %}
+    <p>Upload a PDF to start.</p>
+  {% endfor %}
+</aside>
+<section>
+  {% for message in messages %}<p class="error">{{ message }}</p>{% endfor %}
+  {% if document %}
+    <h2>{{ document.name }}</h2>
+    {% for item in document.messages.all %}
+    <article>
+      <span class="question">{{ item.question }}</span>
+      <p class="answer">{{ item.answer }}</p>
+      <small>{{ item.created|date:"d M, H:i" }} | {{ item.settings_used }}
+      {% for name, score in item.scores.items %} | {{ name }}: {{ score }}/10{% endfor %}</small>
+      <details>
+        <summary>Sources</summary>
+        {% for source in item.sources %}<p class="source">{{ source }}</p><hr>{% endfor %}
+      </details>
+      <form method="post" action="{% url 'feedback' item.pk %}">{% csrf_token %}
+        <button name="rating" value="good">Helpful</button>
+        <button name="rating" value="bad">Not helpful</button>
+        {% if item.feedback %}<small>Feedback saved</small>{% endif %}
+      </form>
+    </article>
+    {% endfor %}
+    <form method="post">{% csrf_token %}
+      {{ ask_form.question.errors }}{{ ask_form.question }}
+      <div class="options">
+        {% for field in ask_form %}{% if field.name != "question" %}
+          <label>{{ field.label }} {{ field }}</label>
+        {% endif %}{% endfor %}
+      </div>
+      <button>Ask</button>
+    </form>
+  {% else %}
+    <p>Pick a document to see its history, or upload a new one.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h1>{{ title }}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button>{{ title }}</button>
+  </form>
+  {% if title == "Log in" %}
+  <p>New here? <a href="{% url 'signup' %}">Create an account</a></p>
+  {% else %}
+  <p>Have an account? <a href="{% url 'login' %}">Log in</a></p>
+  {% endif %}
+</section>
+{% endblock %}

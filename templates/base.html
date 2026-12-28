@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat with your PDF</title>
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#17212b;--line:#cfd9e0;--accent:#1f5f8b;--mark:#fff1a8}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--line)}
+main{display:flex;flex-wrap:wrap;gap:24px;max-width:1100px;margin:24px auto;padding:0 16px}
+aside{flex:1 1 220px}section{flex:3 1 480px;min-width:0}
+a{color:var(--accent)}
+input,select,textarea,button{font:inherit;max-width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:4px}
+textarea{width:100%}
+button{background:var(--accent);color:#fff;border:0;cursor:pointer}
+article{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.question{font-weight:600;background:var(--mark);padding:2px 6px}
+.answer,.source{white-space:pre-wrap;overflow-wrap:anywhere}
+small{color:#566673}
+.options{display:flex;flex-wrap:wrap;gap:12px;margin:8px 0}
+.error{color:#a12222}
+</style>
+</head>
+<body>
+<header>
+  <strong>Chat with your PDF</strong>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+    {{ user.username }} <button>Log out</button>
+  </form>
+  {% endif %}
+</header>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>
