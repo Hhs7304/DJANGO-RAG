@@ -9,6 +9,8 @@ from google.genai import types
 def ask_llm(system, user):
     """Send one prompt and return the reply text."""
     api_key = os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY")
+    if not api_key:
+        raise ValueError("Failed to fetch API key.")
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
         model=os.getenv("LLM_MODEL") or "gemini-3.5-flash-lite",

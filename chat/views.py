@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from google.genai.errors import ClientError
 from openai import OpenAIError
 
 from . import llm, rag
@@ -31,6 +32,13 @@ def home(request, document_id=None):
         try:
             _save_answer(document, ask_form.cleaned_data)
             return redirect("document", document_id=document.pk)
+        except ValueError as error:
+            messages.error(request, str(error))
+        except ClientError as error:
+            if "API_KEY_INVALID" in str(error) or "API key not valid" in str(error):
+                messages.error(request, "Failed to fetch API key.")
+            else:
+                messages.error(request, f"The model request failed. Check .env. ({error})")
         except OpenAIError as error:
             messages.error(request, f"The model request failed. Check .env. ({error})")
     return render(request, "chat.html", {

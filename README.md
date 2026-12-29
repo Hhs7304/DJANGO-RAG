@@ -22,6 +22,8 @@ A Django-based Retrieval-Augmented Generation (RAG) chat application powered by 
 
 2. **Install dependencies:**
 
+   Make sure `.venv` is activated and install the required packages before running any `manage.py` commands (otherwise you will see `ModuleNotFoundError: No module named 'django'`):
+
    ```powershell
    pip install -r requirements.txt
    ```
