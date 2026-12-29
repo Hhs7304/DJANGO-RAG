@@ -1,4 +1,4 @@
-# RagChat
+# RAGSystem
 
 A Django-based Retrieval-Augmented Generation (RAG) chat application powered by Google Gemini (`google-genai`), ChromaDB, and `sentence-transformers`.
 
