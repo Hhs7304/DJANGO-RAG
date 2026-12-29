@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from google.genai.errors import ClientError
+from google.genai.errors import ClientError, ServerError
 from openai import OpenAIError
 
 from . import llm, rag
@@ -39,6 +39,8 @@ def home(request, document_id=None):
                 messages.error(request, "Failed to fetch API key.")
             else:
                 messages.error(request, f"The model request failed. Check .env. ({error})")
+        except ServerError:
+            messages.error(request, "High traffic in the API right now. Please try again later.")
         except OpenAIError as error:
             messages.error(request, f"The model request failed. Check .env. ({error})")
     return render(request, "chat.html", {

@@ -1,6 +1,7 @@
 Django>=5.0,<6.0
 python-dotenv
 google-genai
+openai
 chromadb
 sentence-transformers
 pypdf
