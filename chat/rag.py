@@ -5,6 +5,7 @@ from functools import lru_cache
 import chromadb
 import numpy as np
 from django.conf import settings
+from docx import Document as DocxDocument
 from pypdf import PdfReader
 from sentence_transformers import CrossEncoder, SentenceTransformer
 
@@ -59,11 +60,15 @@ def build_chunks(pages):
     return chunks
 
 
-def index_pdf(document_id, pdf):
-    """Read a PDF and store its chunks in Chroma."""
-    chunks = build_chunks([page.extract_text() or "" for page in PdfReader(pdf).pages])
+def index_document(document_id, uploaded_file):
+    """Read a PDF or DOCX file and store its chunks in Chroma."""
+    if uploaded_file.name.lower().endswith(".docx"):
+        pages = [p.text for p in DocxDocument(uploaded_file).paragraphs if p.text.strip()]
+    else:
+        pages = [page.extract_text() or "" for page in PdfReader(uploaded_file).pages]
+    chunks = build_chunks(pages)
     if not chunks["basic"]:
-        raise ValueError("No readable text found. Scanned PDFs are not supported.")
+        raise ValueError("No readable text found in the document.")
     for method, items in chunks.items():
         collection = database().get_or_create_collection(
             f"doc-{document_id}-{method}", metadata={"hnsw:space": "cosine"})

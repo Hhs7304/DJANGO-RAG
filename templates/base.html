@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chat with your PDF</title>
+<title>RAG System</title>
 <style>
 :root{--bg:#f3f6f8;--card:#fff;--ink:#17212b;--line:#cfd9e0;--accent:#1f5f8b;--mark:#fff1a8}
 *{box-sizing:border-box}
@@ -25,7 +25,7 @@ small{color:#566673}
 </head>
 <body>
 <header>
-  <strong>Chat with your PDF</strong>
+  <strong>RAG System</strong>
   {% if user.is_authenticated %}
   <form method="post" action="{% url 'logout' %}">{% csrf_token %}
     {{ user.username }} <button>Log out</button>

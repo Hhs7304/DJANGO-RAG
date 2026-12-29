@@ -20,8 +20,7 @@
     <article>
       <span class="question">{{ item.question }}</span>
       <p class="answer">{{ item.answer }}</p>
-      <small>{{ item.created|date:"d M, H:i" }} | {{ item.settings_used }}
-      {% for name, score in item.scores.items %} | {{ name }}: {{ score }}/10{% endfor %}</small>
+      <small>{{ item.created|date:"d M, H:i" }}</small>
       <details>
         <summary>Sources</summary>
         {% for source in item.sources %}<p class="source">{{ source }}</p><hr>{% endfor %}
@@ -35,11 +34,6 @@
     {% endfor %}
     <form method="post">{% csrf_token %}
       {{ ask_form.question.errors }}{{ ask_form.question }}
-      <div class="options">
-        {% for field in ask_form %}{% if field.name != "question" %}
-          <label>{{ field.label }} {{ field }}</label>
-        {% endif %}{% endfor %}
-      </div>
       <button>Ask</button>
     </form>
   {% else %}

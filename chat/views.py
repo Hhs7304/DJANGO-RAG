@@ -29,7 +29,7 @@ def home(request, document_id=None):
     ask_form = AskForm(request.POST or None)
     if document and request.method == "POST" and ask_form.is_valid():
         try:
-            _save_answer(request.user, document, ask_form.cleaned_data)
+            _save_answer(document, ask_form.cleaned_data)
             return redirect("document", document_id=document.pk)
         except OpenAIError as error:
             messages.error(request, f"The model request failed. Check .env. ({error})")
@@ -38,41 +38,33 @@ def home(request, document_id=None):
         "ask_form": ask_form, "upload_form": UploadForm()})
 
 
-def _save_answer(user, document, options):
+def _save_answer(document, options):
     """Run the RAG pipeline and store the result."""
     history = list(document.messages.order_by("-created")[:3])[::-1]
     query = llm.standalone_question(history, options["question"])
-    adapter = None
-    if options["adapter"]:
-        rated = Message.objects.filter(document__user=user).exclude(feedback=0)
-        adapter = rag.train_adapter(
-            [(m.search_query, m.sources, m.feedback) for m in rated if m.sources])
-    queries = llm.expand_query(query, options["expansion"])
-    contexts = rag.retrieve(document.pk, queries, options, adapter)
+    contexts = rag.retrieve(
+        document.pk, [query], {"method": "basic", "mmr": False, "rerank": False}, None)
     answer = llm.answer_question(query, contexts)
-    used = [options["method"], options["expansion"]]
-    used += [name for name in ("mmr", "rerank", "adapter") if options[name]]
     Message.objects.create(
         document=document, question=options["question"], search_query=query,
-        answer=answer, sources=contexts, settings_used=", ".join(filter(None, used)),
-        scores=llm.rag_triad(query, contexts, answer) if options["evaluate"] else {})
+        answer=answer, sources=contexts, settings_used="basic", scores={})
 
 
 @login_required
 @require_POST
 def upload(request):
-    """Save and index a new PDF."""
+    """Save and index a new PDF or DOCX."""
     form = UploadForm(request.POST, request.FILES)
     if not form.is_valid():
-        messages.error(request, "Choose a PDF smaller than 10 MB.")
+        messages.error(request, "Choose a PDF or DOCX smaller than 10 MB.")
         return redirect("home")
-    pdf = form.cleaned_data["pdf"]
-    document = Document.objects.create(user=request.user, name=pdf.name[:200])
+    doc = form.cleaned_data["pdf"]
+    document = Document.objects.create(user=request.user, name=doc.name[:200])
     try:
-        rag.index_pdf(document.pk, pdf)
+        rag.index_document(document.pk, doc)
     except Exception as error:  # pylint: disable=broad-exception-caught
         document.delete()
-        messages.error(request, f"Could not read that PDF: {error}")
+        messages.error(request, f"Could not read that document: {error}")
         return redirect("home")
     return redirect("document", document_id=document.pk)
 

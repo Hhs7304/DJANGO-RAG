@@ -4,6 +4,7 @@ google-genai
 chromadb
 sentence-transformers
 pypdf
+python-docx
 numpy
 pylint
 pylint-django
